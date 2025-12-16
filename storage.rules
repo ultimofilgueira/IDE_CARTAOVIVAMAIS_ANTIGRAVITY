@@ -1,0 +1,16 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Regras para imagens de parceiros (Capa e Galeria)
+    match /partners/{allPaths=**} {
+      // Leitura pública: Necessário para exibir as imagens no site para clientes não logados
+      allow read: if true;
+      
+      // Escrita autenticada: Necessário para Admin e Parceiro fazerem upload
+      // Valida se o arquivo é imagem e menor que 5MB
+      allow write: if request.auth != null 
+                   && request.resource.contentType.matches('image/.*')
+                   && request.resource.size < 5 * 1024 * 1024;
+    }
+  }
+}
